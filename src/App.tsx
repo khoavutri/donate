@@ -142,7 +142,6 @@ export default function App() {
             <EcosystemSection
               selectedChannelId={selectedChannelId}
               onChooseChannelToDonate={handleChooseChannelFromEcosystem}
-              onOpenShareModal={() => setShareModalOpen(true)}
             />
 
             <ImpactAndFaqSection />

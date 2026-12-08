@@ -1,14 +1,15 @@
 import { Space } from 'antd';
+import { GlobalOutlined } from '@ant-design/icons';
 import {
   BRAND_PROFILE,
   BUY_ME_A_COFFEE,
   CHANNELS,
+  PLATFORM_META,
   SHARED_BANK_ACCOUNT,
 } from '../config/ecosystem';
-import { BuyMeACoffeeIcon, YouTubeIcon } from './BrandIcons';
+import { BuyMeACoffeeIcon, PlatformIcon } from './BrandIcons';
 
 export function Footer() {
-  const mainYoutube = CHANNELS.find((ch) => ch.id === BRAND_PROFILE.defaultChannelId);
   const year = new Date().getFullYear();
 
   return (
@@ -35,9 +36,28 @@ export function Footer() {
           </div>
 
           <Space size={16} wrap>
-            {mainYoutube?.url && (
+            <a
+              href={BRAND_PROFILE.websiteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                color: 'var(--text-secondary)',
+                textDecoration: 'none',
+                fontSize: 13.5,
+                fontWeight: 600,
+              }}
+            >
+              <GlobalOutlined style={{ color: 'var(--accent-primary)' }} />
+              <span>{BRAND_PROFILE.websiteLabel}</span>
+            </a>
+
+            {CHANNELS.map((ch) => (
               <a
-                href={mainYoutube.url}
+                key={ch.id}
+                href={ch.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
@@ -50,10 +70,15 @@ export function Footer() {
                   fontWeight: 600,
                 }}
               >
-                <YouTubeIcon size={16} style={{ color: '#FF0033' }} />
-                <span>{mainYoutube.handle}</span>
+                <PlatformIcon
+                  platform={ch.platform}
+                  size={15}
+                  style={{ color: PLATFORM_META[ch.platform].color }}
+                />
+                <span>{PLATFORM_META[ch.platform].label}</span>
               </a>
-            )}
+            ))}
+
             <a
               href={BUY_ME_A_COFFEE.url}
               target="_blank"
@@ -69,7 +94,7 @@ export function Footer() {
               }}
             >
               <BuyMeACoffeeIcon size={16} style={{ color: '#d97706' }} />
-              <span>buymeacoffee.com/{BUY_ME_A_COFFEE.handle}</span>
+              <span>Buy Me a Coffee</span>
             </a>
           </Space>
         </div>
@@ -88,7 +113,7 @@ export function Footer() {
           }}
         >
           <span>
-            © {year} {BRAND_PROFILE.brandName}. Thiết kế dùng chung cho YouTube, TikTok & Facebook.
+            © {year} {BRAND_PROFILE.brandName}. Cổng ủng hộ chính thức ({BRAND_PROFILE.websiteLabel}).
           </span>
           <span>Cảm ơn bạn đã luôn đồng hành cùng hệ sinh thái nội dung!</span>
         </div>

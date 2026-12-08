@@ -1,7 +1,5 @@
 export type SocialPlatform = 'youtube' | 'tiktok' | 'facebook';
 
-export type ChannelStatus = 'active' | 'coming_soon';
-
 export interface BankAccountConfig {
   bankName: string;
   bankShortName: string;
@@ -10,7 +8,6 @@ export interface BankAccountConfig {
   accountNumber: string;
   accountNumberFormatted: string;
   accountHolder: string;
-  branch?: string;
   originalQrImage: string;
 }
 
@@ -29,9 +26,8 @@ export interface ChannelItem {
   platform: SocialPlatform;
   category: string;
   description: string;
-  url?: string;
+  url: string;
   transferCode: string; // Tiền tố tự động gắn vào nội dung chuyển khoản để phân biệt nguồn kênh
-  status: ChannelStatus;
   featured?: boolean;
   tags: string[];
   accentColor: string;
@@ -66,18 +62,19 @@ export interface FaqItem {
 export const BRAND_PROFILE = {
   brandName: 'Khoa Dev',
   ecosystemName: 'KHOADEVCOMPANY',
-  tagline: 'Sáng tạo nội dung Truyện Audio, Công nghệ & Giải trí đa nền tảng',
+  tagline: 'Hệ sinh thái nội dung & công nghệ Khoa Dev',
   heroHeadline: 'Tiếp thêm năng lượng cho hành trình sáng tạo',
   heroDescription:
-    'Mỗi ly cà phê hay lời động viên từ bạn là động lực lớn giúp mình duy trì lịch ra tập đều đặn, nâng cấp chất lượng âm thanh — hình ảnh và xây dựng thêm nhiều kênh hữu ích trên YouTube, TikTok và Facebook.',
+    'Mỗi ly cà phê hay lời động viên từ bạn là động lực lớn giúp mình duy trì lịch ra tập đều đặn, nâng cấp chất lượng âm thanh — hình ảnh và phát triển nội dung trên YouTube, TikTok và Facebook.',
   creatorName: 'Vũ Trí Khoa',
-  websiteUrl: 'https://khoadev.vn',
+  websiteUrl: 'https://www.khoadev.vn/',
+  websiteLabel: 'khoadev.vn',
+  donateUrl: 'https://donate.khoadev.vn/',
   defaultChannelId: 'yt-khoadev',
 };
 
 /**
  * Thông tin ngân hàng dùng chung cho toàn bộ hệ sinh thái kênh.
- * Cập nhật tại đây sẽ tự động áp dụng cho tất cả mã VietQR động và nút sao chép.
  */
 export const SHARED_BANK_ACCOUNT: BankAccountConfig = {
   bankName: 'Ngân hàng TMCP Kỹ Thương Việt Nam (Techcombank)',
@@ -91,7 +88,7 @@ export const SHARED_BANK_ACCOUNT: BankAccountConfig = {
 };
 
 /**
- * Thông tin Buy Me a Coffee (phù hợp cho khán giả quốc tế / thẻ Visa, Mastercard, Apple Pay).
+ * Thông tin Buy Me a Coffee chính thức (hỗ trợ Visa, Mastercard, Apple Pay, Google Pay).
  */
 export const BUY_ME_A_COFFEE: CoffeePlatformConfig = {
   name: 'Buy Me a Coffee',
@@ -102,67 +99,51 @@ export const BUY_ME_A_COFFEE: CoffeePlatformConfig = {
 };
 
 /**
- * DANH SÁCH HỆ SINH THÁI KÊNH (DỄ DÀNG MỞ RỘNG)
+ * DANH SÁCH CÁC KÊNH MẠNG XÃ HỘI ĐÃ CÔNG KHAI
  * ------------------------------------------------------------
- * Sau này khi tạo thêm kênh YouTube, TikTok hoặc Facebook mới:
- * 1. Thêm 1 object mới vào mảng CHANNELS bên dưới (hoặc đổi status từ 'coming_soon' -> 'active' và điền url).
- * 2. Dùng link dạng: https://<ten-mien-cua-ban>/?c=<id> gắn vào phần mô tả/bio của kênh đó.
- *    Ví dụ: /?c=yt-khoadev hoặc /?c=tt-khoadev
- * Trang donate sẽ tự nhận diện kênh, gắn tag nguồn kênh vào nội dung chuyển khoản & mã QR!
+ * Lấy trực tiếp từ hồ sơ chính thức https://buymeacoffee.com/chilldeveloper
+ * Sau này khi public thêm kênh YouTube, TikTok hoặc Facebook mới,
+ * chỉ cần thêm phần tử mới vào mảng CHANNELS này.
  */
 export const CHANNELS: ChannelItem[] = [
   {
     id: 'yt-khoadev',
     name: 'Khoa Dev Company',
-    handle: '@KHOADEVCOMPANY',
+    handle: '@khoadevcompany',
     platform: 'youtube',
-    category: 'Truyện Audio & Giải trí',
+    category: 'YouTube Channel',
     description:
-      'Kênh YouTube chính thức phát sóng các bộ truyện audio dài tập: Tiên Hiệp, Huyền Huyễn, Mạt Thế, Đô Thị với chất lượng nghe êm ái mỗi ngày.',
-    url: 'https://www.youtube.com/@KHOADEVCOMPANY',
+      'Kênh YouTube chính thức của Khoa Dev — nơi phát sóng đều đặn các nội dung dài tập và chia sẻ giá trị tới cộng đồng.',
+    url: 'https://www.youtube.com/@khoadevcompany',
     transferCode: 'YT KHOADEV',
-    status: 'active',
     featured: true,
-    tags: ['Truyện Audio', 'Tiên Hiệp', 'Huyền Huyễn', 'Dài tập'],
-    accentColor: '#FF0033',
-  },
-  {
-    id: 'yt-chilldev',
-    name: 'Chill Developer',
-    handle: 'YouTube Tech & Dev',
-    platform: 'youtube',
-    category: 'Lập trình • AI • Chill Vibes',
-    description:
-      'Kênh YouTube mở rộng chia sẻ kiến thức lập trình thực chiến, công cụ AI, làm sản phẩm phần mềm và những buổi code chill cuối tuần.',
-    transferCode: 'YT CHILLDEV',
-    status: 'coming_soon',
-    tags: ['Coding', 'AI Tools', 'Product', 'Vlog'],
+    tags: ['YouTube', 'Truyện Audio', 'Nội dung dài'],
     accentColor: '#FF0033',
   },
   {
     id: 'tt-khoadev',
-    name: 'Khoa Dev Official',
-    handle: 'TikTok Short Clips',
+    name: 'Khoa Dev TikTok',
+    handle: '@company.khoadev.vn',
     platform: 'tiktok',
-    category: 'Clip ngắn & Trích đoạn hay',
+    category: 'TikTok Official',
     description:
-      'Những trích đoạn truyện audio cuốn hút, mẹo công nghệ nhanh gọn dưới 60 giây và hậu trường sáng tạo nội dung hằng ngày.',
+      'Kênh TikTok chính thức với các video ngắn súc tích, trích đoạn hấp dẫn và cập nhật nhanh hằng ngày từ Khoa Dev.',
+    url: 'https://www.tiktok.com/@company.khoadev.vn',
     transferCode: 'TT KHOADEV',
-    status: 'coming_soon',
-    tags: ['Short Audio', 'Review nhanh', 'Tech Tips'],
+    tags: ['TikTok', 'Short Video', 'Trích đoạn'],
     accentColor: '#FE2C55',
   },
   {
     id: 'fb-khoadev',
-    name: 'Khoa Dev Community',
-    handle: 'Facebook Fanpage',
+    name: 'Khoa Dev Facebook',
+    handle: 'profile.khoadev.vn',
     platform: 'facebook',
-    category: 'Cộng đồng & Lịch ra tập',
+    category: 'Facebook Official',
     description:
-      'Nơi giao lưu trực tiếp, bình chọn bộ truyện tiếp theo, cập nhật lịch phát sóng mới nhất và kết nối cùng cộng đồng yêu truyện & công nghệ.',
+      'Trang Facebook chính thức kết nối trực tiếp, giao lưu cùng khán giả và cập nhật nhanh các hoạt động mới nhất của Khoa Dev.',
+    url: 'https://www.facebook.com/profile.khoadev.vn',
     transferCode: 'FB KHOADEV',
-    status: 'coming_soon',
-    tags: ['Cộng đồng', 'Bình chọn truyện', 'Lịch phát sóng'],
+    tags: ['Facebook', 'Cộng đồng', 'Giao lưu'],
     accentColor: '#1877F2',
   },
 ];
@@ -180,7 +161,7 @@ export const DONATION_TIERS: DonationTier[] = [
     amount: 50000,
     iconKey: 'coffee',
     label: 'Combo cà phê & bánh',
-    subtitle: 'Động lực thu thêm tập mới',
+    subtitle: 'Động lực ra thêm tập mới',
     popular: true,
   },
   {
@@ -202,7 +183,8 @@ export const DONATION_TIERS: DonationTier[] = [
 export const COFFEE_PRESETS = [
   { cups: 1, label: '1 ly cà phê', note: 'Khởi đầu ngày mới chill' },
   { cups: 3, label: '3 ly cà phê', note: 'Tiếp lửa cho cả tuần ra video', popular: true },
-  { cups: 5, label: '5 ly cà phê', note: 'VIP đồng hành cùng Khoa Dev' },
+  { cups: 5, label: '5 ly cà phê', note: 'Đồng hành bền vững cùng Khoa Dev' },
+  { cups: 10, label: '10 ly cà phê', note: 'Siêu năng lượng cho hệ sinh thái' },
 ];
 
 export const SUPPORT_IMPACTS: SupportImpactItem[] = [
@@ -219,7 +201,7 @@ export const SUPPORT_IMPACTS: SupportImpactItem[] = [
     color: '#EA580C',
   },
   {
-    title: 'Duy trì lịch ra tập đều đặn',
+    title: 'Duy trì lịch ra nội dung đều đặn',
     description: 'Có thêm thời gian chuyên tâm chọn lọc nội dung chất lượng cho YouTube, TikTok và Facebook.',
     percent: 20,
     color: '#16A34A',
@@ -249,7 +231,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     key: '4',
     question: 'Trang này dùng chung cho tất cả kênh YouTube, TikTok và Facebook của Khoa Dev chứ?',
     answer:
-      'Đúng rồi! Đây là cổng ủng hộ chính thức dùng chung cho toàn bộ hệ sinh thái KHOADEVCOMPANY. Bạn có thể chọn đúng kênh bạn yêu thích để nội dung chuyển khoản tự động gắn tên kênh đó nhé.',
+      'Đúng rồi! Đây là cổng ủng hộ chính thức (donate.khoadev.vn) dùng chung cho toàn bộ hệ sinh thái kênh Khoa Dev. Bạn có thể chọn đúng kênh bạn yêu thích để nội dung chuyển khoản tự động gắn mã kênh đó nhé.',
   },
 ];
 
