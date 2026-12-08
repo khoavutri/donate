@@ -33,7 +33,7 @@ export function ImpactAndFaqSection() {
                 </h2>
                 <p style={{ margin: '0 0 20px', fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.65 }}>
                   Toàn bộ sự ủng hộ từ khán giả được tái đầu tư trực tiếp để nâng tầm chất lượng
-                  nội dung và mở rộng hệ sinh thái kênh.
+                  nội dung và mang đến trải nghiệm nghe — xem tốt hơn mỗi ngày.
                 </p>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>

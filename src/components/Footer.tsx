@@ -1,5 +1,4 @@
 import { Space } from 'antd';
-import { GlobalOutlined } from '@ant-design/icons';
 import {
   BRAND_PROFILE,
   BUY_ME_A_COFFEE,
@@ -26,7 +25,7 @@ export function Footer() {
         >
           <div>
             <div style={{ fontWeight: 800, fontSize: 15, color: 'var(--text-primary)' }}>
-              {BRAND_PROFILE.ecosystemName} • Creator Support Hub
+              {BRAND_PROFILE.ecosystemName} • Official Support Hub
             </div>
             <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
               {SHARED_BANK_ACCOUNT.bankShortName} •{' '}
@@ -36,24 +35,6 @@ export function Footer() {
           </div>
 
           <Space size={16} wrap>
-            <a
-              href={BRAND_PROFILE.websiteUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                color: 'var(--text-secondary)',
-                textDecoration: 'none',
-                fontSize: 13.5,
-                fontWeight: 600,
-              }}
-            >
-              <GlobalOutlined style={{ color: 'var(--accent-primary)' }} />
-              <span>{BRAND_PROFILE.websiteLabel}</span>
-            </a>
-
             {CHANNELS.map((ch) => (
               <a
                 key={ch.id}
@@ -75,10 +56,9 @@ export function Footer() {
                   size={15}
                   style={{ color: PLATFORM_META[ch.platform].color }}
                 />
-                <span>{PLATFORM_META[ch.platform].label}</span>
+                <span>{ch.handle}</span>
               </a>
             ))}
-
             <a
               href={BUY_ME_A_COFFEE.url}
               target="_blank"
@@ -94,7 +74,7 @@ export function Footer() {
               }}
             >
               <BuyMeACoffeeIcon size={16} style={{ color: '#d97706' }} />
-              <span>Buy Me a Coffee</span>
+              <span>@{BUY_ME_A_COFFEE.handle}</span>
             </a>
           </Space>
         </div>
@@ -113,9 +93,9 @@ export function Footer() {
           }}
         >
           <span>
-            © {year} {BRAND_PROFILE.brandName}. Cổng ủng hộ chính thức ({BRAND_PROFILE.websiteLabel}).
+            © {year} {BRAND_PROFILE.brandName}. Trang ủng hộ chính thức tại donate.khoadev.vn.
           </span>
-          <span>Cảm ơn bạn đã luôn đồng hành cùng hệ sinh thái nội dung!</span>
+          <span>Cảm ơn bạn đã luôn đồng hành cùng Khoa Dev!</span>
         </div>
       </div>
     </footer>

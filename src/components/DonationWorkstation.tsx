@@ -310,7 +310,7 @@ export function DonationWorkstation({
                     marginBottom: 10,
                   }}
                 >
-                  Chọn kênh bạn muốn tiếp sức (dùng chung toàn hệ sinh thái)
+                  Chọn kênh chính thức bạn muốn tiếp sức
                 </div>
 
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -519,7 +519,7 @@ export function DonationWorkstation({
                         <Col xs={24} sm={14}>
                           <Input
                             size="large"
-                            maxLength={40}
+                            maxLength={60}
                             value={donorMessage}
                             onChange={(e) => onChangeDonorMessage(e.target.value)}
                             placeholder="Lời chúc hoặc tên bộ truyện muốn nghe..."
@@ -575,7 +575,7 @@ export function DonationWorkstation({
                       </p>
                     </div>
 
-                    <div className="coffee-preset-grid">
+                    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                       {COFFEE_PRESETS.map((preset) => {
                         const isSelected = coffeeCups === preset.cups;
                         return (
@@ -587,8 +587,8 @@ export function DonationWorkstation({
                           >
                             <div
                               style={{
-                                width: 38,
-                                height: 38,
+                                width: 40,
+                                height: 40,
                                 margin: '0 auto 8px',
                                 borderRadius: 12,
                                 background: isSelected ? '#FFDD00' : 'var(--bg-surface-soft)',
@@ -598,9 +598,9 @@ export function DonationWorkstation({
                                 fontWeight: 800,
                               }}
                             >
-                              <BuyMeACoffeeIcon size={19} />
+                              <BuyMeACoffeeIcon size={20} />
                             </div>
-                            <div style={{ fontWeight: 800, fontSize: 14.5 }}>{preset.label}</div>
+                            <div style={{ fontWeight: 800, fontSize: 15 }}>{preset.label}</div>
                             <div
                               className="mono-text"
                               style={{

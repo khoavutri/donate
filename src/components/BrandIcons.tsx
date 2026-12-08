@@ -112,6 +112,28 @@ export function TechcombankMark({ size = 20, className, style }: IconProps) {
   );
 }
 
+export function WebsiteIcon({ size = 18, className, style }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      style={style}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="M2.5 12h19" />
+      <path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19Z" />
+    </svg>
+  );
+}
+
 export function PlatformIcon({
   platform,
   size = 18,
@@ -123,5 +145,6 @@ export function PlatformIcon({
 }) {
   if (platform === 'youtube') return <YouTubeIcon size={size} style={style} />;
   if (platform === 'tiktok') return <TikTokIcon size={size} style={style} />;
-  return <FacebookIcon size={size} style={style} />;
+  if (platform === 'facebook') return <FacebookIcon size={size} style={style} />;
+  return <WebsiteIcon size={size} style={style} />;
 }

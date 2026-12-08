@@ -15,26 +15,24 @@ export function removeVietnameseTones(str: string): string {
 }
 
 /**
- * Tạo nội dung chuyển khoản sạch sẽ, ngắn gọn và có mã kênh để creator dễ nhận diện nguồn ủng hộ.
+ * Tạo nội dung chuyển khoản chuẩn hóa không dấu:
+ * - Nếu người ủng hộ nhập lời chúc: chỉ dùng lời chúc (kèm tên nếu có), ẩn tiền tố mặc định UNG HO ...
+ * - Nếu để trống lời chúc: dùng mặc định UNG HO <mã kênh> (kèm tên nếu có).
  */
 export function buildTransferMemo(
   channelTransferCode: string,
   donorName: string,
   donorMessage: string
 ): string {
-  const parts: string[] = [`UNG HO ${removeVietnameseTones(channelTransferCode).toUpperCase()}`];
+  const cleanName = removeVietnameseTones(donorName).toUpperCase().slice(0, 20).trim();
+  const cleanMessage = removeVietnameseTones(donorMessage).slice(0, 60).trim();
 
-  const cleanName = removeVietnameseTones(donorName).toUpperCase();
-  if (cleanName) {
-    parts.push(cleanName.slice(0, 18));
-  }
-
-  const cleanMessage = removeVietnameseTones(donorMessage);
   if (cleanMessage) {
-    parts.push(cleanMessage.slice(0, 32));
+    return (cleanName ? `${cleanName} - ${cleanMessage}` : cleanMessage).slice(0, 65).trim();
   }
 
-  return parts.join(' - ').slice(0, 65).trim();
+  const defaultPrefix = `UNG HO ${removeVietnameseTones(channelTransferCode).toUpperCase()}`;
+  return (cleanName ? `${defaultPrefix} - ${cleanName}` : defaultPrefix).slice(0, 65).trim();
 }
 
 export type VietQrTemplate = 'qr_only' | 'compact2' | 'compact' | 'print';

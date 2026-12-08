@@ -1,4 +1,4 @@
-export type SocialPlatform = 'youtube' | 'tiktok' | 'facebook';
+export type SocialPlatform = 'youtube' | 'tiktok' | 'facebook' | 'website';
 
 export interface BankAccountConfig {
   bankName: string;
@@ -31,7 +31,6 @@ export interface ChannelItem {
   featured?: boolean;
   tags: string[];
   accentColor: string;
-  /** Tùy chọn ghi đè nếu sau này có kênh muốn nhận về tài khoản riêng */
   bankAccountOverride?: Partial<BankAccountConfig>;
 }
 
@@ -62,20 +61,16 @@ export interface FaqItem {
 export const BRAND_PROFILE = {
   brandName: 'Khoa Dev',
   ecosystemName: 'KHOADEVCOMPANY',
-  tagline: 'Hệ sinh thái nội dung & công nghệ Khoa Dev',
+  tagline: 'Kênh sáng tạo nội dung & công nghệ chính thức của Khoa Dev',
   heroHeadline: 'Tiếp thêm năng lượng cho hành trình sáng tạo',
   heroDescription:
-    'Mỗi ly cà phê hay lời động viên từ bạn là động lực lớn giúp mình duy trì lịch ra tập đều đặn, nâng cấp chất lượng âm thanh — hình ảnh và phát triển nội dung trên YouTube, TikTok và Facebook.',
+    'Mỗi ly cà phê hay lời động viên từ bạn là động lực lớn giúp mình duy trì lịch ra nội dung đều đặn, đầu tư chất lượng âm thanh — hình ảnh tốt hơn trên các kênh chính thức của Khoa Dev.',
   creatorName: 'Vũ Trí Khoa',
   websiteUrl: 'https://www.khoadev.vn/',
-  websiteLabel: 'khoadev.vn',
   donateUrl: 'https://donate.khoadev.vn/',
   defaultChannelId: 'yt-khoadev',
 };
 
-/**
- * Thông tin ngân hàng dùng chung cho toàn bộ hệ sinh thái kênh.
- */
 export const SHARED_BANK_ACCOUNT: BankAccountConfig = {
   bankName: 'Ngân hàng TMCP Kỹ Thương Việt Nam (Techcombank)',
   bankShortName: 'Techcombank',
@@ -87,23 +82,17 @@ export const SHARED_BANK_ACCOUNT: BankAccountConfig = {
   originalQrImage: '/donate-qr.jpg',
 };
 
-/**
- * Thông tin Buy Me a Coffee chính thức (hỗ trợ Visa, Mastercard, Apple Pay, Google Pay).
- */
 export const BUY_ME_A_COFFEE: CoffeePlatformConfig = {
   name: 'Buy Me a Coffee',
   handle: 'chilldeveloper',
   url: 'https://buymeacoffee.com/chilldeveloper',
   unitPriceUsd: 5,
-  tagline: 'Hỗ trợ Visa, Mastercard, Apple Pay & Google Pay — cực tiện cho anh em ở nước ngoài',
+  tagline:
+    'Hỗ trợ Visa, Mastercard, Apple Pay & Google Pay — tiện lợi cho khán giả ở nước ngoài',
 };
 
 /**
- * DANH SÁCH CÁC KÊNH MẠNG XÃ HỘI ĐÃ CÔNG KHAI
- * ------------------------------------------------------------
- * Lấy trực tiếp từ hồ sơ chính thức https://buymeacoffee.com/chilldeveloper
- * Sau này khi public thêm kênh YouTube, TikTok hoặc Facebook mới,
- * chỉ cần thêm phần tử mới vào mảng CHANNELS này.
+ * Danh sách các kênh & trang chính thức đã công khai của Khoa Dev.
  */
 export const CHANNELS: ChannelItem[] = [
   {
@@ -111,13 +100,13 @@ export const CHANNELS: ChannelItem[] = [
     name: 'Khoa Dev Company',
     handle: '@khoadevcompany',
     platform: 'youtube',
-    category: 'YouTube Channel',
+    category: 'Kênh YouTube chính thức',
     description:
-      'Kênh YouTube chính thức của Khoa Dev — nơi phát sóng đều đặn các nội dung dài tập và chia sẻ giá trị tới cộng đồng.',
+      'Kênh YouTube chính thức phát sóng các bộ truyện audio dài tập: Tiên Hiệp, Huyền Huyễn, Mạt Thế, Đô Thị với chất lượng nghe êm ái mỗi ngày.',
     url: 'https://www.youtube.com/@khoadevcompany',
     transferCode: 'YT KHOADEV',
     featured: true,
-    tags: ['YouTube', 'Truyện Audio', 'Nội dung dài'],
+    tags: ['Truyện Audio', 'Tiên Hiệp', 'Huyền Huyễn', 'Dài tập'],
     accentColor: '#FF0033',
   },
   {
@@ -125,12 +114,12 @@ export const CHANNELS: ChannelItem[] = [
     name: 'Khoa Dev TikTok',
     handle: '@company.khoadev.vn',
     platform: 'tiktok',
-    category: 'TikTok Official',
+    category: 'Kênh TikTok chính thức',
     description:
-      'Kênh TikTok chính thức với các video ngắn súc tích, trích đoạn hấp dẫn và cập nhật nhanh hằng ngày từ Khoa Dev.',
+      'Kênh TikTok chính thức của Khoa Dev Company — cập nhật video ngắn, trích đoạn nổi bật và nội dung sáng tạo nhanh gọn mỗi ngày.',
     url: 'https://www.tiktok.com/@company.khoadev.vn',
     transferCode: 'TT KHOADEV',
-    tags: ['TikTok', 'Short Video', 'Trích đoạn'],
+    tags: ['Video ngắn', 'Trích đoạn', 'Khoa Dev'],
     accentColor: '#FE2C55',
   },
   {
@@ -138,13 +127,26 @@ export const CHANNELS: ChannelItem[] = [
     name: 'Khoa Dev Facebook',
     handle: 'profile.khoadev.vn',
     platform: 'facebook',
-    category: 'Facebook Official',
+    category: 'Trang Facebook chính thức',
     description:
-      'Trang Facebook chính thức kết nối trực tiếp, giao lưu cùng khán giả và cập nhật nhanh các hoạt động mới nhất của Khoa Dev.',
+      'Kênh kết nối và giao lưu chính thức trên Facebook — cập nhật thông báo mới, tương tác cùng khán giả và chia sẻ hoạt động của Khoa Dev.',
     url: 'https://www.facebook.com/profile.khoadev.vn',
     transferCode: 'FB KHOADEV',
-    tags: ['Facebook', 'Cộng đồng', 'Giao lưu'],
+    tags: ['Cộng đồng', 'Giao lưu', 'Thông báo'],
     accentColor: '#1877F2',
+  },
+  {
+    id: 'web-khoadev',
+    name: 'Website Khoa Dev',
+    handle: 'khoadev.vn',
+    platform: 'website',
+    category: 'Trang web chính thức',
+    description:
+      'Trang thông tin chính thức của Khoa Dev — giới thiệu sản phẩm, dự án công nghệ và dịch vụ phát triển phần mềm, website, ứng dụng & AI.',
+    url: 'https://www.khoadev.vn/',
+    transferCode: 'WEB KHOADEV',
+    tags: ['Website', 'Phần mềm', 'Công nghệ', 'AI'],
+    accentColor: '#D97706',
   },
 ];
 
@@ -161,7 +163,7 @@ export const DONATION_TIERS: DonationTier[] = [
     amount: 50000,
     iconKey: 'coffee',
     label: 'Combo cà phê & bánh',
-    subtitle: 'Động lực ra thêm tập mới',
+    subtitle: 'Động lực thu thêm tập mới',
     popular: true,
   },
   {
@@ -176,33 +178,35 @@ export const DONATION_TIERS: DonationTier[] = [
     amount: 200000,
     iconKey: 'rocket',
     label: 'Siêu tiếp năng lượng',
-    subtitle: 'Đồng hành phát triển đa kênh',
+    subtitle: 'Đồng hành cùng hành trình sáng tạo',
   },
 ];
 
 export const COFFEE_PRESETS = [
   { cups: 1, label: '1 ly cà phê', note: 'Khởi đầu ngày mới chill' },
   { cups: 3, label: '3 ly cà phê', note: 'Tiếp lửa cho cả tuần ra video', popular: true },
-  { cups: 5, label: '5 ly cà phê', note: 'Đồng hành bền vững cùng Khoa Dev' },
-  { cups: 10, label: '10 ly cà phê', note: 'Siêu năng lượng cho hệ sinh thái' },
+  { cups: 5, label: '5 ly cà phê', note: 'VIP đồng hành cùng Khoa Dev' },
 ];
 
 export const SUPPORT_IMPACTS: SupportImpactItem[] = [
   {
     title: 'Thiết bị âm thanh & sản xuất',
-    description: 'Đầu tư micro, xử lý âm thanh, dựng video sắc nét và mượt mà hơn trên mọi nền tảng.',
+    description:
+      'Đầu tư micro, xử lý âm thanh, dựng video sắc nét và mượt mà hơn trên các kênh chính thức.',
     percent: 45,
     color: '#D97706',
   },
   {
     title: 'Công cụ AI, phần mềm & hạ tầng',
-    description: 'Duy trì bản quyền phần mềm dựng phim, lưu trữ dữ liệu và máy chủ phục vụ hệ sinh thái kênh.',
+    description:
+      'Duy trì bản quyền phần mềm dựng phim, lưu trữ dữ liệu và máy chủ vận hành ổn định.',
     percent: 35,
     color: '#EA580C',
   },
   {
-    title: 'Duy trì lịch ra nội dung đều đặn',
-    description: 'Có thêm thời gian chuyên tâm chọn lọc nội dung chất lượng cho YouTube, TikTok và Facebook.',
+    title: 'Duy trì lịch ra tập đều đặn',
+    description:
+      'Có thêm thời gian chuyên tâm chọn lọc và hoàn thiện nội dung chất lượng gửi tới khán giả.',
     percent: 20,
     color: '#16A34A',
   },
@@ -229,9 +233,9 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     key: '4',
-    question: 'Trang này dùng chung cho tất cả kênh YouTube, TikTok và Facebook của Khoa Dev chứ?',
+    question: 'Làm sao để nhận biết đúng kênh chính chủ của Khoa Dev?',
     answer:
-      'Đúng rồi! Đây là cổng ủng hộ chính thức (donate.khoadev.vn) dùng chung cho toàn bộ hệ sinh thái kênh Khoa Dev. Bạn có thể chọn đúng kênh bạn yêu thích để nội dung chuyển khoản tự động gắn mã kênh đó nhé.',
+      'Tất cả các trang chính chủ hiện có đều được liệt kê trực tiếp tại mục "Hệ sinh thái kênh chính thức" trên trang donate.khoadev.vn này, và chỉ nhận ủng hộ duy nhất qua Techcombank 2288 8666 8686 (VU TRI KHOA) hoặc buymeacoffee.com/chilldeveloper.',
   },
 ];
 
@@ -256,5 +260,11 @@ export const PLATFORM_META: Record<
     color: '#1877F2',
     bgSoft: 'rgba(24, 119, 242, 0.08)',
     borderSoft: 'rgba(24, 119, 242, 0.22)',
+  },
+  website: {
+    label: 'Website',
+    color: '#D97706',
+    bgSoft: 'rgba(217, 119, 6, 0.1)',
+    borderSoft: 'rgba(217, 119, 6, 0.28)',
   },
 };

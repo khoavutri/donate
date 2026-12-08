@@ -2,15 +2,17 @@ import { useMemo, useState } from 'react';
 import { App as AntdApp, Button, Col, Row, Segmented, Space, Tag, Tooltip } from 'antd';
 import {
   CheckCircleFilled,
-  ClockCircleOutlined,
   ExportOutlined,
   HeartFilled,
   LinkOutlined,
+  SafetyCertificateFilled,
   ShareAltOutlined,
 } from '@ant-design/icons';
 import {
+  BUY_ME_A_COFFEE,
   CHANNELS,
   PLATFORM_META,
+  SHARED_BANK_ACCOUNT,
   type ChannelItem,
   type SocialPlatform,
 } from '../config/ecosystem';
@@ -38,21 +40,36 @@ export function EcosystemSection({
     return CHANNELS.filter((ch) => ch.platform === filter);
   }, [filter]);
 
-  const counts = useMemo(
-    () => ({
-      all: CHANNELS.length,
-      youtube: CHANNELS.filter((c) => c.platform === 'youtube').length,
-      tiktok: CHANNELS.filter((c) => c.platform === 'tiktok').length,
-      facebook: CHANNELS.filter((c) => c.platform === 'facebook').length,
-    }),
-    []
-  );
+  const filterOptions = useMemo(() => {
+    const platformsPresent = Array.from(
+      new Set(CHANNELS.map((ch) => ch.platform))
+    ) as SocialPlatform[];
+
+    return [
+      { label: `Tất cả (${CHANNELS.length})`, value: 'all' },
+      ...platformsPresent.map((platform) => {
+        const count = CHANNELS.filter((c) => c.platform === platform).length;
+        const meta = PLATFORM_META[platform];
+        return {
+          value: platform,
+          label: (
+            <Space size={5}>
+              <PlatformIcon platform={platform} size={14} style={{ color: meta.color }} />
+              <span>
+                {meta.label} ({count})
+              </span>
+            </Space>
+          ),
+        };
+      }),
+    ];
+  }, []);
 
   const handleCopyDeepLink = async (channel: ChannelItem) => {
     const shareUrl = buildChannelShareUrl(channel.id);
     try {
       await navigator.clipboard.writeText(shareUrl);
-      message.success(`Đã sao chép link donate riêng cho ${channel.name}`);
+      message.success(`Đã sao chép link donate cho ${channel.name}`);
     } catch {
       message.info(shareUrl);
     }
@@ -72,11 +89,11 @@ export function EcosystemSection({
           }}
         >
           <div>
-            <div className="section-eyebrow">Đa nền tảng • Thiết kế dùng chung</div>
-            <h2 className="section-heading">Hệ sinh thái kênh Khoa Dev</h2>
+            <div className="section-eyebrow">Kênh chính chủ đã xác thực</div>
+            <h2 className="section-heading">Hệ sinh thái kênh chính thức</h2>
             <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 15, maxWidth: 620 }}>
-              Một trang ủng hộ duy nhất phục vụ toàn bộ kênh YouTube, TikTok và Facebook. Chọn bất
-              kỳ kênh nào bên dưới để tự động gắn tên kênh vào mã VietQR chuyển khoản.
+              Danh sách các kênh mạng xã hội và trang web chính thức hiện đang hoạt động của Khoa
+              Dev. Chọn kênh bạn yêu thích để gắn sẵn mã kênh vào nội dung chuyển khoản VietQR.
             </p>
           </div>
 
@@ -84,36 +101,7 @@ export function EcosystemSection({
             <Segmented
               value={filter}
               onChange={(val) => setFilter(val as FilterValue)}
-              options={[
-                { label: `Tất cả (${counts.all})`, value: 'all' },
-                {
-                  label: (
-                    <Space size={5}>
-                      <PlatformIcon platform="youtube" size={14} style={{ color: '#FF0033' }} />
-                      <span>YouTube ({counts.youtube})</span>
-                    </Space>
-                  ),
-                  value: 'youtube',
-                },
-                {
-                  label: (
-                    <Space size={5}>
-                      <PlatformIcon platform="tiktok" size={14} style={{ color: '#FE2C55' }} />
-                      <span>TikTok ({counts.tiktok})</span>
-                    </Space>
-                  ),
-                  value: 'tiktok',
-                },
-                {
-                  label: (
-                    <Space size={5}>
-                      <PlatformIcon platform="facebook" size={14} style={{ color: '#1877F2' }} />
-                      <span>Facebook ({counts.facebook})</span>
-                    </Space>
-                  ),
-                  value: 'facebook',
-                },
-              ]}
+              options={filterOptions}
             />
           </div>
         </div>
@@ -122,13 +110,12 @@ export function EcosystemSection({
           {filteredChannels.map((channel) => {
             const meta = PLATFORM_META[channel.platform];
             const isSelected = selectedChannelId === channel.id;
-            const isActive = channel.status === 'active';
 
             return (
               <Col key={channel.id} xs={24} md={12}>
                 <div className={`channel-card ${isSelected ? 'is-selected' : ''}`}>
                   <div>
-                    {/* Top Row: Platform icon + Status */}
+                    {/* Top Row: Platform icon + Verified badge */}
                     <div
                       style={{
                         display: 'flex',
@@ -156,23 +143,13 @@ export function EcosystemSection({
                         <span>{meta.label}</span>
                       </div>
 
-                      {isActive ? (
-                        <Tag
-                          icon={<CheckCircleFilled />}
-                          color="success"
-                          style={{ margin: 0, borderRadius: 999, fontWeight: 600 }}
-                        >
-                          Đang hoạt động
-                        </Tag>
-                      ) : (
-                        <Tag
-                          icon={<ClockCircleOutlined />}
-                          color="default"
-                          style={{ margin: 0, borderRadius: 999, fontWeight: 600 }}
-                        >
-                          Sắp ra mắt
-                        </Tag>
-                      )}
+                      <Tag
+                        icon={<CheckCircleFilled />}
+                        color="success"
+                        style={{ margin: 0, borderRadius: 999, fontWeight: 600 }}
+                      >
+                        Chính thức
+                      </Tag>
                     </div>
 
                     {/* Title & Handle */}
@@ -266,24 +243,18 @@ export function EcosystemSection({
                         shape="round"
                         onClick={() => onChooseChannelToDonate(channel.id)}
                       >
-                        {isSelected
-                          ? 'Đang chọn kênh này'
-                          : isActive
-                            ? 'Ủng hộ kênh này'
-                            : 'Ủng hộ ra mắt'}
+                        {isSelected ? 'Đang chọn kênh này' : 'Ủng hộ kênh này'}
                       </Button>
 
-                      {channel.url && (
-                        <Button
-                          shape="round"
-                          icon={<ExportOutlined />}
-                          href={channel.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Xem kênh
-                        </Button>
-                      )}
+                      <Button
+                        shape="round"
+                        icon={<ExportOutlined />}
+                        href={channel.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {channel.platform === 'website' ? 'Truy cập web' : 'Xem kênh'}
+                      </Button>
                     </Space>
 
                     <Tooltip title={`Sao chép link ?c=${channel.id}`}>
@@ -303,7 +274,7 @@ export function EcosystemSection({
           })}
         </Row>
 
-        {/* Extensible Architecture Callout */}
+        {/* Official Verification Anti-Impersonation Banner */}
         <div
           className="surface-card-soft"
           style={{
@@ -316,24 +287,35 @@ export function EcosystemSection({
             flexWrap: 'wrap',
           }}
         >
-          <div style={{ fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-            <strong style={{ color: 'var(--text-primary)' }}>
-              Mở rộng không giới hạn cho tương lai:
-            </strong>{' '}
-            Khi phát triển thêm kênh YouTube, TikTok hoặc Facebook mới, chỉ cần thêm 1 mục vào file
-            cấu hình{' '}
-            <code className="mono-text" style={{ color: 'var(--accent-primary)', fontWeight: 700 }}>
-              src/config/ecosystem.ts
-            </code>{' '}
-            và gắn đường dẫn{' '}
-            <code className="mono-text" style={{ color: 'var(--accent-primary)', fontWeight: 700 }}>
-              /?c=id-kenh
-            </code>{' '}
-            vào phần mô tả hoặc bio.
-          </div>
+          <Space align="start" size={12} style={{ flex: 1, minWidth: 260 }}>
+            <SafetyCertificateFilled
+              style={{ fontSize: 20, color: '#16a34a', marginTop: 2, flexShrink: 0 }}
+            />
+            <div style={{ fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+              <strong style={{ color: 'var(--text-primary)' }}>
+                Lưu ý xác thực chính chủ (tránh giả mạo):
+              </strong>{' '}
+              Khoa Dev chỉ nhận ủng hộ duy nhất qua{' '}
+              <strong style={{ color: 'var(--text-primary)' }}>
+                {SHARED_BANK_ACCOUNT.bankShortName}{' '}
+                <span className="mono-text">{SHARED_BANK_ACCOUNT.accountNumberFormatted}</span> (
+                {SHARED_BANK_ACCOUNT.accountHolder})
+              </strong>{' '}
+              và{' '}
+              <a
+                href={BUY_ME_A_COFFEE.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: 'var(--accent-primary)', fontWeight: 700 }}
+              >
+                buymeacoffee.com/{BUY_ME_A_COFFEE.handle}
+              </a>
+              .
+            </div>
+          </Space>
 
           <Button icon={<ShareAltOutlined />} onClick={onOpenShareModal} shape="round">
-            Xem tất cả link chia sẻ
+            Chia sẻ link kênh
           </Button>
         </div>
       </div>
