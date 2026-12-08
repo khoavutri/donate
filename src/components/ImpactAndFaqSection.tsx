@@ -104,7 +104,7 @@ export function ImpactAndFaqSection() {
                   “Cảm ơn bạn rất nhiều vì đã ghé qua và luôn đồng hành. Dù là một nút đăng ký, một
                   lời bình luận hay một ly cà phê, mình đều trân trọng từ tận đáy lòng.”
                   <div style={{ marginTop: 6, fontWeight: 700, color: 'var(--text-primary)' }}>
-                    — {BRAND_PROFILE.creatorName} ({BRAND_PROFILE.brandName})
+                    — {BRAND_PROFILE.brandName}
                   </div>
                 </div>
               </div>

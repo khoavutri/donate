@@ -1,6 +1,14 @@
 import { useState } from 'react';
-import { App as AntdApp, Button, Modal, Space, Tag } from 'antd';
-import { CheckOutlined, CopyOutlined, GlobalOutlined, ShareAltOutlined } from '@ant-design/icons';
+import { App as AntdApp, Button, Modal, Segmented, Space, Tag, Tooltip } from 'antd';
+import {
+  CheckOutlined,
+  CopyOutlined,
+  ExportOutlined,
+  GlobalOutlined,
+  LinkOutlined,
+  QrcodeOutlined,
+  ShareAltOutlined,
+} from '@ant-design/icons';
 import {
   BRAND_PROFILE,
   BUY_ME_A_COFFEE,
@@ -15,15 +23,18 @@ interface ShareLinksModalProps {
   onClose: () => void;
 }
 
+type ModalTab = 'official' | 'donate';
+
 export function ShareLinksModal({ open, onClose }: ShareLinksModalProps) {
   const { message } = AntdApp.useApp();
+  const [activeTab, setActiveTab] = useState<ModalTab>('official');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const handleCopy = async (id: string, url: string, label: string) => {
     try {
       await navigator.clipboard.writeText(url);
       setCopiedId(id);
-      message.success(`Đã sao chép link cho ${label}`);
+      message.success(`Đã sao chép link ${label}`);
       window.setTimeout(() => {
         setCopiedId((prev) => (prev === id ? null : prev));
       }, 1800);
@@ -32,7 +43,7 @@ export function ShareLinksModal({ open, onClose }: ShareLinksModalProps) {
     }
   };
 
-  const allUrl = buildChannelShareUrl('all');
+  const donateHomeUrl = buildChannelShareUrl('all');
 
   return (
     <Modal
@@ -40,122 +51,264 @@ export function ShareLinksModal({ open, onClose }: ShareLinksModalProps) {
       onCancel={onClose}
       footer={null}
       centered
-      width={560}
+      width={580}
       title={
-        <Space size={8}>
-          <ShareAltOutlined style={{ color: 'var(--accent-primary)' }} />
-          <span>Link donate dùng chung theo từng kênh</span>
-        </Space>
+        <div style={{ paddingRight: 28, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <ShareAltOutlined style={{ color: 'var(--accent-primary)', flexShrink: 0 }} />
+          <span>Link chính thức của {BRAND_PROFILE.brandName}</span>
+        </div>
       }
     >
-      <p style={{ margin: '4px 0 16px', fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-        Dán trực tiếp các đường dẫn bên dưới vào phần mô tả video YouTube, bio TikTok hoặc trang
-        giới thiệu Facebook. Khi khán giả bấm vào, trang sẽ tự động chọn đúng kênh và gắn sẵn mã
-        nguồn vào nội dung chuyển khoản VietQR.
-      </p>
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {/* All Ecosystem Link */}
-        <div className="bank-detail-row is-highlight">
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <Space size={6}>
-              <GlobalOutlined style={{ color: 'var(--accent-primary)' }} />
-              <strong style={{ fontSize: 14 }}>Trang chủ hệ sinh thái ({BRAND_PROFILE.ecosystemName})</strong>
-            </Space>
-            <div
-              className="mono-text"
-              style={{
-                fontSize: 12,
-                color: 'var(--text-secondary)',
-                marginTop: 4,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {allUrl}
-            </div>
-          </div>
-          <Button
-            type="primary"
-            size="small"
-            shape="round"
-            icon={copiedId === 'all' ? <CheckOutlined /> : <CopyOutlined />}
-            onClick={() => handleCopy('all', allUrl, 'Trang chủ hệ sinh thái')}
-          >
-            {copiedId === 'all' ? 'Đã chép' : 'Copy'}
-          </Button>
-        </div>
-
-        {/* Per-channel Links */}
-        {CHANNELS.map((ch) => {
-          const url = buildChannelShareUrl(ch.id);
-          const meta = PLATFORM_META[ch.platform];
-          return (
-            <div key={ch.id} className="bank-detail-row">
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <Space size={7} wrap>
-                  <PlatformIcon platform={ch.platform} size={15} style={{ color: meta.color }} />
-                  <strong style={{ fontSize: 14 }}>{ch.name}</strong>
-                  <Tag style={{ margin: 0, borderRadius: 999, fontSize: 11 }}>{ch.transferCode}</Tag>
+      <div style={{ margin: '8px 0 16px' }}>
+        <Segmented
+          block
+          value={activeTab}
+          onChange={(val) => setActiveTab(val as ModalTab)}
+          options={[
+            {
+              value: 'official',
+              label: (
+                <Space size={5} style={{ fontWeight: 700, fontSize: 13 }}>
+                  <LinkOutlined />
+                  <span>Kênh chính thức</span>
                 </Space>
-                <div
-                  className="mono-text"
-                  style={{
-                    fontSize: 12,
-                    color: 'var(--text-muted)',
-                    marginTop: 4,
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {url}
+              ),
+            },
+            {
+              value: 'donate',
+              label: (
+                <Space size={5} style={{ fontWeight: 700, fontSize: 13 }}>
+                  <QrcodeOutlined />
+                  <span>Link donate</span>
+                </Space>
+              ),
+            },
+          ]}
+        />
+      </div>
+
+      {activeTab === 'official' ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {CHANNELS.map((ch) => {
+            const meta = PLATFORM_META[ch.platform];
+            return (
+              <div key={ch.id} className="share-link-row">
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <Space size={6} wrap>
+                    <PlatformIcon platform={ch.platform} size={15} style={{ color: meta.color }} />
+                    <strong style={{ fontSize: 14 }}>{ch.name}</strong>
+                    <Tag style={{ margin: 0, borderRadius: 999, fontSize: 11 }}>{meta.label}</Tag>
+                  </Space>
+                  <div
+                    className="mono-text"
+                    style={{
+                      fontSize: 12,
+                      color: 'var(--text-muted)',
+                      marginTop: 4,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {ch.url}
+                  </div>
+                </div>
+                <div className="share-link-actions">
+                  <Space size={6}>
+                    <Tooltip title={`Mở ${ch.name}`}>
+                      <Button
+                        size="small"
+                        shape="circle"
+                        icon={<ExportOutlined />}
+                        href={ch.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      />
+                    </Tooltip>
+                    <Button
+                      size="small"
+                      shape="round"
+                      icon={copiedId === `official-${ch.id}` ? <CheckOutlined /> : <CopyOutlined />}
+                      onClick={() => handleCopy(`official-${ch.id}`, ch.url, ch.name)}
+                    >
+                      {copiedId === `official-${ch.id}` ? 'Đã chép' : 'Copy'}
+                    </Button>
+                  </Space>
                 </div>
               </div>
-              <Button
-                size="small"
-                shape="round"
-                icon={copiedId === ch.id ? <CheckOutlined /> : <CopyOutlined />}
-                onClick={() => handleCopy(ch.id, url, ch.name)}
-              >
-                {copiedId === ch.id ? 'Đã chép' : 'Copy'}
-              </Button>
-            </div>
-          );
-        })}
+            );
+          })}
 
-        {/* Buy Me a Coffee direct link */}
-        <div className="bank-detail-row">
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <Space size={7}>
-              <BuyMeACoffeeIcon size={16} style={{ color: '#d97706' }} />
-              <strong style={{ fontSize: 14 }}>Buy Me a Coffee (Quốc tế)</strong>
-            </Space>
-            <div
-              className="mono-text"
-              style={{
-                fontSize: 12,
-                color: 'var(--text-muted)',
-                marginTop: 4,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {BUY_ME_A_COFFEE.url}
+          <div className="share-link-row">
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <Space size={6} wrap>
+                <BuyMeACoffeeIcon size={16} style={{ color: '#d97706' }} />
+                <strong style={{ fontSize: 14 }}>Buy Me a Coffee</strong>
+                <Tag color="gold" style={{ margin: 0, borderRadius: 999, fontSize: 11 }}>
+                  @{BUY_ME_A_COFFEE.handle}
+                </Tag>
+              </Space>
+              <div
+                className="mono-text"
+                style={{
+                  fontSize: 12,
+                  color: 'var(--text-muted)',
+                  marginTop: 4,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {BUY_ME_A_COFFEE.url}
+              </div>
+            </div>
+            <div className="share-link-actions">
+              <Space size={6}>
+                <Tooltip title="Mở Buy Me a Coffee">
+                  <Button
+                    size="small"
+                    shape="circle"
+                    icon={<ExportOutlined />}
+                    href={BUY_ME_A_COFFEE.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                </Tooltip>
+                <Button
+                  size="small"
+                  shape="round"
+                  icon={copiedId === 'official-bmc' ? <CheckOutlined /> : <CopyOutlined />}
+                  onClick={() => handleCopy('official-bmc', BUY_ME_A_COFFEE.url, 'Buy Me a Coffee')}
+                >
+                  {copiedId === 'official-bmc' ? 'Đã chép' : 'Copy'}
+                </Button>
+              </Space>
             </div>
           </div>
-          <Button
-            size="small"
-            shape="round"
-            icon={copiedId === 'bmc' ? <CheckOutlined /> : <CopyOutlined />}
-            onClick={() => handleCopy('bmc', BUY_ME_A_COFFEE.url, 'Buy Me a Coffee')}
-          >
-            {copiedId === 'bmc' ? 'Đã chép' : 'Copy'}
-          </Button>
+
+          <div className="share-link-row is-highlight">
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <Space size={6} wrap>
+                <GlobalOutlined style={{ color: 'var(--accent-primary)' }} />
+                <strong style={{ fontSize: 14 }}>Trang Donate chính thức</strong>
+              </Space>
+              <div
+                className="mono-text"
+                style={{
+                  fontSize: 12,
+                  color: 'var(--text-secondary)',
+                  marginTop: 4,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {donateHomeUrl}
+              </div>
+            </div>
+            <div className="share-link-actions">
+              <Button
+                type="primary"
+                size="small"
+                shape="round"
+                icon={copiedId === 'official-donate' ? <CheckOutlined /> : <CopyOutlined />}
+                onClick={() => handleCopy('official-donate', donateHomeUrl, 'trang Donate')}
+              >
+                {copiedId === 'official-donate' ? 'Đã chép' : 'Copy'}
+              </Button>
+            </div>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <p
+            style={{
+              margin: '0 0 6px',
+              fontSize: 13,
+              color: 'var(--text-secondary)',
+              lineHeight: 1.6,
+            }}
+          >
+            Đường dẫn rút gọn tự động chọn đúng kênh khi mở trang donate:
+          </p>
+
+          <div className="share-link-row is-highlight">
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <Space size={6} wrap>
+                <GlobalOutlined style={{ color: 'var(--accent-primary)' }} />
+                <strong style={{ fontSize: 14 }}>
+                  Trang chủ Donate ({BRAND_PROFILE.ecosystemName})
+                </strong>
+              </Space>
+              <div
+                className="mono-text"
+                style={{
+                  fontSize: 12,
+                  color: 'var(--text-secondary)',
+                  marginTop: 4,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {donateHomeUrl}
+              </div>
+            </div>
+            <div className="share-link-actions">
+              <Button
+                type="primary"
+                size="small"
+                shape="round"
+                icon={copiedId === 'donate-all' ? <CheckOutlined /> : <CopyOutlined />}
+                onClick={() => handleCopy('donate-all', donateHomeUrl, 'trang chủ Donate')}
+              >
+                {copiedId === 'donate-all' ? 'Đã chép' : 'Copy'}
+              </Button>
+            </div>
+          </div>
+
+          {CHANNELS.map((ch) => {
+            const url = buildChannelShareUrl(ch.id);
+            const meta = PLATFORM_META[ch.platform];
+            return (
+              <div key={ch.id} className="share-link-row">
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <Space size={6} wrap>
+                    <PlatformIcon platform={ch.platform} size={15} style={{ color: meta.color }} />
+                    <strong style={{ fontSize: 14 }}>{ch.name}</strong>
+                    <Tag style={{ margin: 0, borderRadius: 999, fontSize: 11 }}>
+                      {ch.transferCode}
+                    </Tag>
+                  </Space>
+                  <div
+                    className="mono-text"
+                    style={{
+                      fontSize: 12,
+                      color: 'var(--text-muted)',
+                      marginTop: 4,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {url}
+                  </div>
+                </div>
+                <div className="share-link-actions">
+                  <Button
+                    size="small"
+                    shape="round"
+                    icon={copiedId === `donate-${ch.id}` ? <CheckOutlined /> : <CopyOutlined />}
+                    onClick={() => handleCopy(`donate-${ch.id}`, url, `link donate ${ch.name}`)}
+                  >
+                    {copiedId === `donate-${ch.id}` ? 'Đã chép' : 'Copy'}
+                  </Button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </Modal>
   );
 }

@@ -1,4 +1,4 @@
-import type { BankAccountConfig } from '../config/ecosystem';
+import { BRAND_PROFILE, type BankAccountConfig } from '../config/ecosystem';
 
 /**
  * Chuyển tiếng Việt có dấu sang không dấu chuẩn hóa cho nội dung chuyển khoản ngân hàng.
@@ -89,15 +89,30 @@ export function parseNumberInput(value: string | undefined): number {
   return digits ? Number(digits) : 0;
 }
 
+function getCanonicalDonateOrigin(): string {
+  const fallback = BRAND_PROFILE.donateUrl.replace(/\/+$/, '');
+  if (typeof window === 'undefined') return fallback;
+
+  const { hostname, origin } = window.location;
+  const isLocalHost =
+    hostname === 'localhost' ||
+    hostname === '127.0.0.1' ||
+    hostname === '::1' ||
+    hostname.startsWith('192.168.') ||
+    hostname.startsWith('10.');
+
+  return isLocalHost ? fallback : origin.replace(/\/+$/, '');
+}
+
+/**
+ * Tạo đường dẫn trang donate sạch (không dính localhost, không dính #hash hay query thừa).
+ */
 export function buildChannelShareUrl(channelId: string): string {
-  if (typeof window === 'undefined') return `/?c=${channelId}`;
-  const url = new URL(window.location.href);
-  if (channelId === 'all') {
-    url.searchParams.delete('c');
-    url.searchParams.delete('channel');
-  } else {
-    url.searchParams.set('c', channelId);
-    url.searchParams.delete('channel');
+  const base = `${getCanonicalDonateOrigin()}/`;
+  if (!channelId || channelId === 'all') {
+    return base;
   }
+  const url = new URL(base);
+  url.searchParams.set('c', channelId);
   return url.toString();
 }

@@ -20,12 +20,13 @@ export function Navbar({ isDark, onToggleTheme, onOpenShareModal }: NavbarProps)
           <div className="brand-avatar" aria-hidden="true">
             KD
           </div>
-          <div style={{ lineHeight: 1.2 }}>
-            <div style={{ fontWeight: 800, fontSize: 15.5, letterSpacing: '-0.02em' }}>
+          <div style={{ lineHeight: 1.2, minWidth: 0 }}>
+            <div style={{ fontWeight: 800, fontSize: 15, letterSpacing: '-0.02em' }}>
               {BRAND_PROFILE.brandName}
             </div>
-            <div style={{ fontSize: 11.5, color: 'var(--text-muted)', fontWeight: 500 }}>
-              {BRAND_PROFILE.ecosystemName} • Support Hub
+            <div className="brand-subtitle">
+              {BRAND_PROFILE.ecosystemName}
+              <span className="hide-xs"> • Support Hub</span>
             </div>
           </div>
         </a>
@@ -43,7 +44,7 @@ export function Navbar({ isDark, onToggleTheme, onOpenShareModal }: NavbarProps)
         </nav>
 
         <Space size={8}>
-          <Tooltip title="Lấy link donate riêng cho từng kênh YouTube, TikTok, Facebook">
+          <Tooltip title="Xem và sao chép toàn bộ link chính thức của Khoa Dev">
             <Button
               icon={<ShareAltOutlined />}
               onClick={onOpenShareModal}

@@ -5,24 +5,18 @@ import {
   ExportOutlined,
   HeartFilled,
   LinkOutlined,
-  SafetyCertificateFilled,
-  ShareAltOutlined,
 } from '@ant-design/icons';
 import {
-  BUY_ME_A_COFFEE,
   CHANNELS,
   PLATFORM_META,
-  SHARED_BANK_ACCOUNT,
   type ChannelItem,
   type SocialPlatform,
 } from '../config/ecosystem';
-import { buildChannelShareUrl } from '../utils/vietqr';
 import { PlatformIcon } from './BrandIcons';
 
 interface EcosystemSectionProps {
   selectedChannelId: string;
   onChooseChannelToDonate: (channelId: string) => void;
-  onOpenShareModal: () => void;
 }
 
 type FilterValue = 'all' | SocialPlatform;
@@ -30,7 +24,6 @@ type FilterValue = 'all' | SocialPlatform;
 export function EcosystemSection({
   selectedChannelId,
   onChooseChannelToDonate,
-  onOpenShareModal,
 }: EcosystemSectionProps) {
   const { message } = AntdApp.useApp();
   const [filter, setFilter] = useState<FilterValue>('all');
@@ -65,13 +58,12 @@ export function EcosystemSection({
     ];
   }, []);
 
-  const handleCopyDeepLink = async (channel: ChannelItem) => {
-    const shareUrl = buildChannelShareUrl(channel.id);
+  const handleCopyChannelUrl = async (channel: ChannelItem) => {
     try {
-      await navigator.clipboard.writeText(shareUrl);
-      message.success(`Đã sao chép link donate cho ${channel.name}`);
+      await navigator.clipboard.writeText(channel.url);
+      message.success(`Đã sao chép link ${channel.name}`);
     } catch {
-      message.info(shareUrl);
+      message.info(channel.url);
     }
   };
 
@@ -235,7 +227,7 @@ export function EcosystemSection({
                       flexWrap: 'wrap',
                     }}
                   >
-                    <Space size={8}>
+                    <Space size={8} wrap>
                       <Button
                         type={isSelected ? 'default' : 'primary'}
                         className={isSelected ? undefined : 'warm-cta-btn'}
@@ -257,12 +249,12 @@ export function EcosystemSection({
                       </Button>
                     </Space>
 
-                    <Tooltip title={`Sao chép link ?c=${channel.id}`}>
+                    <Tooltip title={`Sao chép ${channel.url}`}>
                       <Button
                         type="text"
                         size="small"
                         icon={<LinkOutlined />}
-                        onClick={() => handleCopyDeepLink(channel)}
+                        onClick={() => handleCopyChannelUrl(channel)}
                       >
                         Copy link
                       </Button>
@@ -273,51 +265,6 @@ export function EcosystemSection({
             );
           })}
         </Row>
-
-        {/* Official Verification Anti-Impersonation Banner */}
-        <div
-          className="surface-card-soft"
-          style={{
-            marginTop: 22,
-            padding: '16px 20px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 16,
-            flexWrap: 'wrap',
-          }}
-        >
-          <Space align="start" size={12} style={{ flex: 1, minWidth: 260 }}>
-            <SafetyCertificateFilled
-              style={{ fontSize: 20, color: '#16a34a', marginTop: 2, flexShrink: 0 }}
-            />
-            <div style={{ fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-              <strong style={{ color: 'var(--text-primary)' }}>
-                Lưu ý xác thực chính chủ (tránh giả mạo):
-              </strong>{' '}
-              Khoa Dev chỉ nhận ủng hộ duy nhất qua{' '}
-              <strong style={{ color: 'var(--text-primary)' }}>
-                {SHARED_BANK_ACCOUNT.bankShortName}{' '}
-                <span className="mono-text">{SHARED_BANK_ACCOUNT.accountNumberFormatted}</span> (
-                {SHARED_BANK_ACCOUNT.accountHolder})
-              </strong>{' '}
-              và{' '}
-              <a
-                href={BUY_ME_A_COFFEE.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ color: 'var(--accent-primary)', fontWeight: 700 }}
-              >
-                buymeacoffee.com/{BUY_ME_A_COFFEE.handle}
-              </a>
-              .
-            </div>
-          </Space>
-
-          <Button icon={<ShareAltOutlined />} onClick={onOpenShareModal} shape="round">
-            Chia sẻ link kênh
-          </Button>
-        </div>
       </div>
     </section>
   );

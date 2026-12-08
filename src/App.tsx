@@ -60,10 +60,11 @@ export default function App() {
     window.localStorage.setItem('khoadev-donate-theme', isDark ? 'dark' : 'light');
   }, [isDark]);
 
-  // Sync URL query param (?c=...) seamlessly without page reload so creators/fans can share exact channel links
+  // Sync URL query param (?c=...) cleanly without leaving stale #hash in address bar
   const handleSelectChannel = (channelId: string) => {
     setSelectedChannelId(channelId);
     const url = new URL(window.location.href);
+    url.hash = '';
     if (channelId === 'all') {
       url.searchParams.delete('c');
       url.searchParams.delete('channel');
@@ -142,7 +143,6 @@ export default function App() {
             <EcosystemSection
               selectedChannelId={selectedChannelId}
               onChooseChannelToDonate={handleChooseChannelFromEcosystem}
-              onOpenShareModal={() => setShareModalOpen(true)}
             />
 
             <ImpactAndFaqSection />

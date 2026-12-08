@@ -2,9 +2,10 @@ import { Button, Modal, Space, Tag } from 'antd';
 import { ExportOutlined, HeartFilled } from '@ant-design/icons';
 import { BRAND_PROFILE, BUY_ME_A_COFFEE, CHANNELS } from '../config/ecosystem';
 import { formatVnd } from '../utils/vietqr';
-import { YouTubeIcon } from './BrandIcons';
+import { PlatformIcon } from './BrandIcons';
 
 export interface DonationSummary {
+  channelId: string;
   channelLabel: string;
   amount: number | null;
   donorName: string;
@@ -32,7 +33,9 @@ const CONFETTI_PIECES = [
 ];
 
 export function ThankYouModal({ open, summary, onClose }: ThankYouModalProps) {
-  const mainYoutube = CHANNELS.find((ch) => ch.id === BRAND_PROFILE.defaultChannelId);
+  const targetChannel =
+    CHANNELS.find((ch) => ch.id === summary?.channelId) ??
+    CHANNELS.find((ch) => ch.id === BRAND_PROFILE.defaultChannelId);
 
   return (
     <Modal open={open} onCancel={onClose} footer={null} centered width={460}>
@@ -120,19 +123,26 @@ export function ThankYouModal({ open, summary, onClose }: ThankYouModalProps) {
           )}
 
           <Space orientation="vertical" style={{ width: '100%' }} size={10}>
-            {mainYoutube?.url && (
+            {targetChannel && (
               <Button
                 type="primary"
                 size="large"
                 block
                 className="warm-cta-btn"
-                icon={<YouTubeIcon size={17} />}
-                href={mainYoutube.url}
+                icon={<PlatformIcon platform={targetChannel.platform} size={17} />}
+                href={targetChannel.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{ height: 46, borderRadius: 12 }}
+                style={{
+                  minHeight: 46,
+                  height: 'auto',
+                  padding: '10px 14px',
+                  borderRadius: 12,
+                  whiteSpace: 'normal',
+                  lineHeight: 1.35,
+                }}
               >
-                Quay lại YouTube {mainYoutube.handle}
+                Quay lại {targetChannel.name} ({targetChannel.handle})
               </Button>
             )}
             <Space style={{ width: '100%', justifyContent: 'center' }} size={12}>

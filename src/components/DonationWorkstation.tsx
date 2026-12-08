@@ -70,6 +70,7 @@ interface DonationWorkstationProps {
   donorMessage: string;
   onChangeDonorMessage: (value: string) => void;
   onConfirmDonated: (summary: {
+    channelId: string;
     channelLabel: string;
     amount: number | null;
     donorName: string;
@@ -345,20 +346,23 @@ export function DonationWorkstation({
               </div>
 
               {/* Payment Method Card */}
-              <div className="surface-card" style={{ padding: '22px 22px 24px' }}>
+              <div className="surface-card workstation-card">
                 <div style={{ marginBottom: 20 }}>
                   <Segmented
                     block
                     size="large"
+                    className="payment-segmented"
                     value={paymentTab}
                     onChange={(val) => onChangePaymentTab(val as PaymentTab)}
                     options={[
                       {
                         value: 'vietqr',
                         label: (
-                          <Space size={6} style={{ padding: '4px 0', fontWeight: 700, fontSize: 13.5 }}>
+                          <Space size={6} style={{ padding: '4px 0', fontWeight: 700, fontSize: 13 }}>
                             <QrcodeOutlined />
-                            <span>VietQR Ngân hàng</span>
+                            <span>
+                              VietQR<span className="hide-xs"> Ngân hàng</span>
+                            </span>
                             <Tag
                               color="volcano"
                               className="segmented-extra-tag"
@@ -372,7 +376,7 @@ export function DonationWorkstation({
                       {
                         value: 'coffee',
                         label: (
-                          <Space size={6} style={{ padding: '4px 0', fontWeight: 700, fontSize: 13.5 }}>
+                          <Space size={6} style={{ padding: '4px 0', fontWeight: 700, fontSize: 13 }}>
                             <CoffeeOutlined />
                             <span>Buy Me a Coffee</span>
                             <Tag
@@ -398,6 +402,8 @@ export function DonationWorkstation({
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
+                          flexWrap: 'wrap',
+                          gap: '4px 12px',
                           marginBottom: 12,
                         }}
                       >
@@ -658,7 +664,7 @@ export function DonationWorkstation({
           <Col xs={24} lg={11}>
             <div style={{ position: 'sticky', top: 86 }}>
               {paymentTab === 'vietqr' ? (
-                <div className="surface-card" style={{ padding: '22px 22px 24px' }}>
+                <div className="surface-card workstation-card">
                   {/* Bank Header */}
                   <div
                     style={{
@@ -857,11 +863,11 @@ export function DonationWorkstation({
                     type="primary"
                     size="large"
                     block
-                    className="warm-cta-btn"
+                    className="warm-cta-btn donate-confirm-btn"
                     icon={<HeartFilled />}
-                    style={{ marginTop: 16, height: 48, borderRadius: 14, fontSize: 15 }}
                     onClick={() =>
                       onConfirmDonated({
+                        channelId: selectedChannelId,
                         channelLabel,
                         amount,
                         donorName,
